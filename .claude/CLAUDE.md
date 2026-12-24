@@ -13,6 +13,7 @@ Phone video editor for daily vlogs. `app/` is Quasar, Vue 3 and Capacitor. `back
 3. Build it. Turn each acceptance check into a test where possible.
 4. Run the checks below.
 5. Update `docs/SPEC.md` to match, and set the feature spec's status to Done.
+6. When the user asks to commit or push, use the `commit` skill: small commits, one per category and purpose.
 
 Bug fixes, refactors and dependency updates need no feature spec. If a fix shows that `docs/SPEC.md` is wrong, correct it.
 
@@ -20,6 +21,8 @@ Bug fixes, refactors and dependency updates need no feature spec. If a fix shows
 
 - App, in `app`: `npm test` and `npm run typecheck`
 - Backend, in `backend`: `.venv\Scripts\python -m pytest` (Mac/Linux: `.venv/bin/python -m pytest`)
+- Anything the user sees or taps: `npm run e2e -- --build` in `app` with an Android emulator running. The `tester` agent runs it
+  and explores the change.
 - Anything touching video, sound or native code: also try it on a phone with `npm run qr`
 
 ## Memory

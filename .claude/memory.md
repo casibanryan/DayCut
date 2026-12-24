@@ -8,8 +8,17 @@
 - **No accounts.** Each install gets its own device token, so projects do not follow the user to a new phone.
 - **`npm run qr` is for Android only.** iPhones cannot install an app from a link without Apple signing.
 
+- **No trending songs inside the app.** No free service licenses them to other apps, and unofficial TikTok sound APIs could get
+  users muted and the app removed. The app shows names only, and users add the song when they post.
+
 ## Gotchas
 
+- New outside media hosts must be added to the security policy in `app/index.html`, or they fail without a visible error.
+- The Android emulator exports WebM, because its WebView has no H.264 encoder. MP4 export can only be checked on a real phone.
+- End-to-end flows wipe the app's data. They run on an emulator only, and in airplane mode so test projects stay out of the
+  local backend.
+- Seen once, 2026-12-25: a picked video was opened but no clip appeared. Not reproduced since. If it returns, look at the
+  `import` screenshot in `app/e2e-out`.
 - Quasar needs Node 22.22+ and the Capacitor CLI needs 24+. On older versions `npm install` fails in its postinstall step.
 - The Android build needs Java 21. `npm run qr` falls back to the one in Android Studio when `JAVA_HOME` is older.
 - On Windows the Python tools are in `backend\.venv\Scripts`, not `.venv/bin`.

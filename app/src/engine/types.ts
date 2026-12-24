@@ -8,6 +8,8 @@ export interface MediaRef {
   width: number;
   height: number;
   hasAudio: boolean;
+  /** Set on free music. The licence asks for this to be shown with the video. */
+  credit?: { title: string; source: string };
 }
 
 export interface Rect {

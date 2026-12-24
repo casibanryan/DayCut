@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { symRoundedClose, symRoundedDownload, symRoundedShare } from '@quasar/extras/material-symbols-rounded';
-import { useQuasar } from 'quasar';
+import { symRoundedClose, symRoundedContentCopy, symRoundedDownload, symRoundedShare } from '@quasar/extras/material-symbols-rounded';
+import { copyToClipboard, useQuasar } from 'quasar';
 import { computed, onUnmounted, ref } from 'vue';
 import { exportVideo, type ExportResult } from '../engine/exporter';
+import { musicCredit } from '../engine/timeline';
 import { loadMedia } from '../services/media';
 import { canShare, isNative, saveToGallery, shareVideo } from '../services/saveVideo';
 import { useConfig } from '../stores/config';
@@ -23,6 +24,7 @@ const result = ref<ExportResult | null>(null);
 const url = ref('');
 const preset = computed(() => config.exports.find((x) => x.id === config.settings.exportId) ?? config.exports[0]!);
 const fileName = computed(() => `${props.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'DayCut'}.${result.value?.extension ?? 'mp4'}`);
+const credit = computed(() => musicCredit(ed.doc));
 let job: AbortController | null = null;
 
 async function start() {
@@ -68,6 +70,14 @@ async function share() {
     if (!/cancel|abort/i.test(String(e))) $q.notify({ type: 'negative', message: message(e) });
   }
 }
+async function copyCredit() {
+  try {
+    await copyToClipboard(credit.value);
+    $q.notify({ message: 'Copied. Paste it into the description of your video.' });
+  } catch {
+    $q.notify({ type: 'negative', message: 'The credit could not be copied.' });
+  }
+}
 function close() {
   job?.abort();
   emit('close');
@@ -95,6 +105,10 @@ onUnmounted(() => {
         <q-btn v-if="!saved || !isNative" class="tw:flex-1" unelevated color="primary" text-color="dark" padding="12px" :icon="symRoundedDownload" :label="isNative ? 'Save to gallery' : 'Download'" :loading="saving" @click="save" />
         <q-btn v-if="canShare(result.blob, fileName)" class="tw:flex-1" unelevated color="white" text-color="dark" padding="12px" :icon="symRoundedShare" label="Share" @click="share" />
       </div>
+      <template v-if="credit">
+        <p class="tw:mt-4 tw:mb-2 tw:text-sm tw:leading-normal tw:text-mist">The free music in this video must be credited. Paste this into the description when you post it.</p>
+        <q-btn outline class="tw:w-full" padding="12px" :icon="symRoundedContentCopy" label="Copy music credit" @click="copyCredit" />
+      </template>
     </template>
 
     <template v-else-if="running">

@@ -14,6 +14,11 @@ These files are based on its design and were rewritten for this app: `app/src/en
 > 
 > THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+## Music
+Free tracks are by Kevin MacLeod (incompetech.com), licensed under Creative Commons Attribution 4.0,
+http://creativecommons.org/licenses/by/4.0/. They are not shipped with the app; it fetches them when a user picks one. Users must
+credit them, so the app offers the text after export. The trending list is Apple's public chart feed and holds names only.
+
 ## Main libraries
 
 | Library | Used for | Licence |

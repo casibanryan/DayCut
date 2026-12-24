@@ -208,6 +208,17 @@ export function usedMedia(doc: ProjectDoc): Set<string> {
   return new Set([...doc.clips.map((c) => c.mediaId), ...doc.audio.map((a) => a.mediaId)]);
 }
 
+/** Text to publish with the video for the free music in it, or '' when there is none. */
+export function musicCredit(doc: ProjectDoc): string {
+  const titles = new Map<string, Set<string>>();
+  const used = usedMedia(doc);
+  for (const m of Object.values(doc.media)) {
+    if (!m.credit || !used.has(m.id)) continue;
+    titles.set(m.credit.source, (titles.get(m.credit.source) ?? new Set()).add(m.credit.title));
+  }
+  return [...titles].map(([source, t]) => `Music: ${[...t].map((x) => `"${x}"`).join(', ')}\n${source}`).join('\n\n');
+}
+
 /** structuredClone throws on Vue proxies; edit plans are plain JSON anyway. */
 export function structuredCloneSafe<T>(v: T): T {
   return JSON.parse(JSON.stringify(v)) as T;

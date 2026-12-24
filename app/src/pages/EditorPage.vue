@@ -10,9 +10,11 @@ import { useRoute, useRouter } from 'vue-router';
 import CropDialog from '../components/CropDialog.vue';
 import ExportDialog from '../components/ExportDialog.vue';
 import { clock, message } from '../components/format';
+import MusicDialog from '../components/MusicDialog.vue';
 import PreviewStage from '../components/PreviewStage.vue';
 import TimelineView from '../components/TimelineView.vue';
 import ToolPanel from '../components/ToolPanel.vue';
+import type { MediaRef } from '../engine/types';
 import { projectsDb } from '../services/db';
 import { importFile, thumbnails } from '../services/media';
 import { useEditor, type Panel } from '../stores/editor';
@@ -29,6 +31,7 @@ const ready = ref(false);
 const busy = ref('');
 const cropping = ref(false);
 const exporting = ref(false);
+const choosingMusic = ref(false);
 
 onMounted(async () => {
   const p = await projectsDb.get(id);
@@ -81,7 +84,7 @@ function leave() {
   void save();
 }
 function keys(e: KeyboardEvent) {
-  if ((e.target as HTMLElement).closest('input, textarea') || cropping.value || exporting.value) return;
+  if ((e.target as HTMLElement).closest('input, textarea') || cropping.value || exporting.value || choosingMusic.value) return;
   const mod = e.metaKey || e.ctrlKey;
   if (e.code === 'Space' && !(e.target as HTMLElement).closest('button, [role=button]')) ed.toggle();
   else if (mod && e.key.toLowerCase() === 'z') e.shiftKey ? ed.redo() : ed.undo();
@@ -121,7 +124,18 @@ async function bring(accept: string, multiple: boolean, want: 'visual' | 'audio'
   return refs;
 }
 const addClips = async () => ed.addMedia(await bring('video/*,image/*', true, 'visual'));
-const addMusic = async () => (await bring('audio/*', false, 'audio')).forEach((m) => ed.addAudio(m));
+function openMusic() {
+  if (ed.playing) ed.toggle();
+  choosingMusic.value = true;
+}
+async function musicFromPhone() {
+  choosingMusic.value = false;
+  (await bring('audio/*', false, 'audio')).forEach((m) => ed.addAudio(m));
+}
+function useTrack(m: MediaRef) {
+  choosingMusic.value = false;
+  ed.addAudio(m);
+}
 const replace = async () => {
   const [m] = await bring('video/*,image/*', false, 'visual');
   if (m) ed.replaceMedia(m);
@@ -173,7 +187,7 @@ const tools = computed<Tool[]>(() => {
   return [
     { ...cut, off: empty },
     { label: 'Text', icon: symRoundedTitle, run: ed.addText, off: empty },
-    { label: 'Music', icon: symRoundedMusicNote, run: addMusic, off: empty },
+    { label: 'Music', icon: symRoundedMusicNote, run: openMusic, off: empty },
     { label: 'Voice', icon: symRoundedMic, run: open('voice'), off: empty },
     { label: 'Shape', icon: symRoundedAspectRatio, run: open('canvas') },
   ];
@@ -215,6 +229,7 @@ const tools = computed<Tool[]>(() => {
     </div>
 
     <q-dialog v-model="cropping" maximized transition-show="fade" transition-hide="fade"><CropDialog @close="cropping = false" /></q-dialog>
+    <q-dialog v-model="choosingMusic" maximized transition-show="fade" transition-hide="fade"><MusicDialog @close="choosingMusic = false" @phone="musicFromPhone" @use="useTrack" /></q-dialog>
     <q-dialog v-model="exporting" position="bottom" full-width persistent><ExportDialog :name="name" @close="exporting = false" /></q-dialog>
     <q-inner-loading :showing="!!busy" dark :label="busy" color="primary" />
   </main>

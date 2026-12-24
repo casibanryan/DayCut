@@ -11,7 +11,8 @@
     "typecheck": "vue-tsc --noEmit",
     "postinstall": "cd src-capacitor && npm install --no-audit --no-fund && cd .. && quasar prepare --silent",
     "test": "vitest run",
-    "qr": "node scripts/qr.mjs"
+    "qr": "node scripts/qr.mjs",
+    "e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {
     "@capacitor-community/media": "^9.1.0",

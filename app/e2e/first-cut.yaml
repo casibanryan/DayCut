@@ -1,0 +1,62 @@
+# Import a video, cut it, undo, add text, export. scripts/e2e.mjs then checks the exported file.
+# Runs in airplane mode: editing must work offline, and test projects must not reach a real backend.
+appId: app.daycut.editor
+name: First cut
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- setAirplaneMode: enabled
+- addMedia:
+    - media/sample.mp4
+- launchApp:
+    clearState: true
+- assertVisible: Start with today.s clips
+- runFlow: steps/import-sample.yaml
+
+# Splitting at the very start is refused.
+- tapOn: Split
+- assertVisible: Move the playhead away.*
+
+# Move the playhead, split, and delete the right half.
+- swipe:
+    start: 75%, 80%
+    end: 35%, 80%
+    duration: 600
+- waitForAnimationToEnd
+- tapOn: Split
+- tapOn: Delete
+- assertNotVisible: .*/ 0:06.*
+- tapOn: Undo
+- assertVisible: .*/ 0:06.*
+- tapOn: Redo
+- assertNotVisible: .*/ 0:06.*
+- takeScreenshot: cut
+
+# Text
+- tapOn: Text
+- tapOn: Your text
+- eraseText: 20
+- inputText: Hello vlog
+- tapOn: Done
+- takeScreenshot: text
+
+# The project name becomes the file name.
+- tapOn: ".*, .* \\d+"
+- eraseText: 60
+- inputText: E2E first cut
+- tapOn: Rename
+- assertVisible: E2E first cut
+
+- tapOn: Export
+- tapOn: 720p.*
+- tapOn: Export .* video
+- extendedWaitUntil:
+    visible: Saved to your gallery.
+    timeout: 120000
+- takeScreenshot: exported
+- tapOn: Close
+
+# The project is still there after a restart.
+- stopApp
+- launchApp
+- assertVisible: E2E first cut

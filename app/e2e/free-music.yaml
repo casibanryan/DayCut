@@ -1,0 +1,85 @@
+# Find a free track, preview it, use it, then go offline and export. Uses the real Incompetech and Apple sites.
+appId: app.daycut.editor
+name: Free music
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- setAirplaneMode: enabled
+- addMedia:
+    - media/sample.mp4
+- launchApp:
+    clearState: true
+
+# This flow goes online later. Point the app at a dead address so nothing reaches a real backend.
+- tapOn: Settings
+- tapOn: http://10.0.2.2:8000
+- eraseText: 40
+- inputText: http://127.0.0.1:9
+- hideKeyboard
+- tapOn: Connect
+- extendedWaitUntil:
+    visible: No answer from this address.*
+    timeout: 15000
+- tapOn: Back to projects
+- runFlow: steps/import-sample.yaml
+
+# Without a connection and without an earlier list there is a clear message.
+- tapOn: Music
+- extendedWaitUntil:
+    visible: The list could not be loaded.*
+    timeout: 25000
+- assertVisible: From this phone
+
+- setAirplaneMode: disabled
+- repeat:
+    times: 6
+    while:
+      notVisible: Bright
+    commands:
+      - tapOn:
+          text: Try again
+          optional: true
+      - extendedWaitUntil:
+          visible: Bright
+          timeout: 8000
+          optional: true
+- takeScreenshot: music-list
+- tapOn: Search music
+- inputText: carefree
+- hideKeyboard
+- tapOn: Preview Carefree
+- assertVisible: Stop Carefree
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: Stop Carefree # an error would have stopped it
+- tapOn: Stop Carefree
+
+- tapOn: Trending in PH
+- extendedWaitUntil:
+    visible: Most played on Apple Music.*|Copy .*
+    timeout: 20000
+- takeScreenshot: trending
+- tapOn:
+    text: Copy .*
+    index: 0
+- assertVisible: Copied .*
+
+- tapOn: Free music
+- tapOn: Use Carefree
+- extendedWaitUntil:
+    notVisible: Add music
+    timeout: 90000
+- assertVisible: Volume
+- takeScreenshot: music-added
+
+# From here on the track is on the phone.
+- setAirplaneMode: enabled
+- tapOn: Export
+- tapOn: 720p.*
+- tapOn: Export .* video
+- extendedWaitUntil:
+    visible: Saved to your gallery.
+    timeout: 120000
+- tapOn: Copy music credit
+- assertVisible: Copied. Paste it.*
+- takeScreenshot: music-credit

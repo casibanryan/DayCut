@@ -1,0 +1,17 @@
+{
+  "filters": [
+    { "id": "daylight", "label": "Daylight", "adjust": { "brightness": 0.12, "contrast": 0.06, "saturation": 0.1, "warmth": 0.08, "fade": 0 } },
+    { "id": "golden", "label": "Golden", "adjust": { "brightness": 0.05, "contrast": 0.08, "saturation": 0.12, "warmth": 0.4, "fade": 0.05 } },
+    { "id": "cafe", "label": "Cafe", "adjust": { "brightness": -0.04, "contrast": 0.1, "saturation": -0.15, "warmth": 0.28, "fade": 0.18 } },
+    { "id": "seaside", "label": "Seaside", "adjust": { "brightness": 0.08, "contrast": 0.05, "saturation": 0.15, "warmth": -0.28, "fade": 0 } },
+    { "id": "street", "label": "Street", "adjust": { "brightness": -0.05, "contrast": 0.3, "saturation": -0.25, "warmth": -0.08, "fade": 0 } },
+    { "id": "vivid", "label": "Vivid", "adjust": { "brightness": 0.03, "contrast": 0.18, "saturation": 0.45, "warmth": 0, "fade": 0 } },
+    { "id": "washed", "label": "Washed", "adjust": { "brightness": 0.08, "contrast": -0.15, "saturation": -0.25, "warmth": 0.06, "fade": 0.35 } },
+    { "id": "mono", "label": "Mono", "adjust": { "brightness": 0, "contrast": 0.15, "saturation": -1, "warmth": 0, "fade": 0.05 } }
+  ],
+  "exports": [
+    { "id": "720", "label": "720p", "shortSide": 720, "note": "Small file, quick to send" },
+    { "id": "1080", "label": "1080p", "shortSide": 1080, "note": "Best for TikTok, Reels and Shorts" },
+    { "id": "2160", "label": "4K", "shortSide": 2160, "note": "Large file, needs a recent phone" }
+  ]
+}

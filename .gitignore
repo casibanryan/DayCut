@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.quasar/
+__pycache__/
+.pytest_cache/
+.venv/
+backend/data/
+*.db*
+.DS_Store

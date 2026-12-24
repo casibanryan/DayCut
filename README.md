@@ -36,6 +36,14 @@ python -m venv .venv
 
 Tests: `.venv/bin/python -m pytest` in `backend`, `npm test` and `npm run typecheck` in `app`.
 
+End-to-end test on an Android emulator: install [Maestro](https://docs.maestro.dev/get-started/installing-maestro) in
+`~/.maestro`, start an emulator from Android Studio, then run this in `app`. It cuts and exports a sample video
+and tries the free music library, which needs internet.
+
+```bash
+npm run e2e -- --build                               # leave out --build if the app has not changed
+```
+
 ## Android
 
 Needs Android Studio. Minimum Android 10. Exports go to Movies/DayCut.

@@ -37,6 +37,7 @@
     "autoprefixer": "^10.4.27",
     "node": "^24.24.0",
     "postcss": "^8.5.8",
+    "selfsigned": "^5.5.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.0",
     "uqr": "^0.1.3",

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { symRoundedArrowBack } from '@quasar/extras/material-symbols-rounded';
 import { onMounted, ref } from 'vue';
+import AppUpdate from '../components/AppUpdate.vue';
 import { size } from '../components/format';
 import { RATIOS } from '../components/options';
 import { api, getServer, setServer } from '../services/api';
+import { canUpdate } from '../services/updates';
 import { useConfig } from '../stores/config';
 import { useProjects } from '../stores/projects';
 
@@ -56,5 +58,7 @@ async function connect() {
       <h2 class="tw:mt-9 tw:mb-1 tw:text-lg tw:leading-tight tw:font-bold">Space used</h2>
       <p class="tw:m-0 tw:leading-normal">{{ used }} for copies of the clips in your projects. Delete a project to free its share.</p>
     </template>
+
+    <AppUpdate v-if="canUpdate" />
   </main>
 </template>

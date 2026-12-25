@@ -7,7 +7,18 @@ name: Scan to update
     clearState: true
     permissions:
       camera: deny
-- tapOn: Settings
+- repeat: # right after a start, the first tap can be lost
+    times: 3
+    while:
+      notVisible: Backup server
+    commands:
+      - tapOn:
+          text: Settings
+          optional: true
+      - extendedWaitUntil:
+          visible: Backup server
+          timeout: 4000
+          optional: true
 - scrollUntilVisible:
     element: Scan update code
 - assertVisible: You have version .*, built .*

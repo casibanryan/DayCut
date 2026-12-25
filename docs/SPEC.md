@@ -46,6 +46,7 @@ Lets a daily vlogger cut, style and export a video entirely on their phone, with
 ### Sound
 
 - Music from the free library or the phone, and voice-over, on their own track, with trim, split, volume and fades. Sound stops where the video ends.
+- Music is added at the playhead, or at the beginning when the playhead is at the end of the video.
 
 - Free library: Incompetech tracks up to 10 minutes, with search, mood filter and preview. A track is fetched once, then works
   offline.

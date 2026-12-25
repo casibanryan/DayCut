@@ -142,7 +142,8 @@ export const useEditor = defineStore('editor', {
       });
     },
     addAudio(m: MediaRef, at?: number) {
-      const start = at ?? this.time;
+      // With the playhead at the end nothing would be heard, so music starts at the beginning.
+      const start = at ?? (this.time < this.duration - 0.5 ? this.time : 0);
       const item: AudioItem = { id: uid(), mediaId: m.id, start, in: 0, out: m.duration, volume: 1, fadeIn: 0, fadeOut: 0 };
       this.edit(() => {
         this.doc.media[m.id] = m;

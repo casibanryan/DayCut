@@ -17,7 +17,8 @@ These files are based on its design and were rewritten for this app: `app/src/en
 ## Music
 Free tracks are by Kevin MacLeod (incompetech.com), licensed under Creative Commons Attribution 4.0,
 http://creativecommons.org/licenses/by/4.0/. They are not shipped with the app; it fetches them when a user picks one. Users must
-credit them, so the app offers the text after export. The trending list is Apple's public chart feed and holds names only.
+credit them, so the app offers the text after export. NCS and Pixabay open in
+the phone's browser, where users download songs themselves under those sites' terms.
 
 ## Main libraries
 

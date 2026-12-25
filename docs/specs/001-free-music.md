@@ -1,6 +1,6 @@
 # 001: Free music and trending songs
 
-Status: Done (2026-12-25)
+Status: Done (2026-12-25). Trending in PH was replaced by `003-current-music.md`.
 
 ## Problem
 

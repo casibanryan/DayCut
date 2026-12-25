@@ -11,7 +11,7 @@ Lets a daily vlogger cut, style and export a video entirely on their phone, with
 
 ## Rules that must hold
 
-1. Video, photo and audio files never leave the phone. Fetching free music or the chart sends nothing about the user.
+1. Video, photo and audio files never leave the phone. Fetching free music sends nothing about the user.
 2. Editing and exporting work without a server.
 3. Every edit is saved on the phone first and synced afterwards.
 4. An older edit never overwrites a newer one on the server.
@@ -49,7 +49,8 @@ Lets a daily vlogger cut, style and export a video entirely on their phone, with
 
 - Free library: Incompetech tracks up to 10 minutes, with search, mood filter and preview. A track is fetched once, then works
   offline.
-- Trending in PH: names of the most played songs, to add in TikTok or Reels when posting. They cannot be used in DayCut.
+- Find music online: opens NCS or Pixabay in the phone's browser. The user downloads a song there and adds it back in DayCut. NCS
+  songs need a credit, which DayCut asks for when the song is added.
 
 ### Export
 

@@ -153,6 +153,24 @@ export const loadTracks = () => cached('music:tracks', DAY, async () => parseTra
 
 export const previewUrl = (t: Track) => FILES + encodeURIComponent(t.file);
 
+/** Phones lose their connection for a moment all the time, so a piece gets three tries before the song is given up. */
+async function getSongPiece(url: string, at: number, signal: AbortSignal) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const p = await getPiece(url, at, at + PIECE - 1);
+      // 200 means the server sent the whole file at once.
+      if ((p.status !== 206 && !(p.status === 200 && at === 0)) || !p.data.length) throw new Error(`Status ${p.status}`);
+      signal.throwIfAborted();
+      return p;
+    } catch (e) {
+      signal.throwIfAborted();
+      if (attempt === 3) throw e;
+      await new Promise((r) => setTimeout(r, attempt * 1000));
+      signal.throwIfAborted();
+    }
+  }
+}
+
 /** Fetches the track in pieces, for progress and cancelling, and stores it like a file picked from the phone. */
 export async function importTrack(t: Track, signal: AbortSignal, onProgress: (p: number) => void): Promise<MediaRef> {
   const url = `${INCOMPETECH}/music/royalty-free/mp3-royaltyfree/${encodeURIComponent(t.file)}`;
@@ -161,10 +179,7 @@ export async function importTrack(t: Track, signal: AbortSignal, onProgress: (p:
   let total = Infinity;
   try {
     while (at < total) {
-      const p = await getPiece(url, at, at + PIECE - 1);
-      signal.throwIfAborted();
-      // 200 means the server sent the whole file at once.
-      if ((p.status !== 206 && !(p.status === 200 && at === 0)) || !p.data.length) throw new Error(`Status ${p.status}`);
+      const p = await getSongPiece(url, at, signal);
       parts.push(p.data);
       at += p.data.length;
       total = p.status === 200 ? at : p.total;

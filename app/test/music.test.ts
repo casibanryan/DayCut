@@ -56,6 +56,16 @@ describe('fetching a track', () => {
     expect(m).toMatchObject({ name: 'Old Waltz', size, credit: { title: 'Old Waltz' } });
     expect(seen).toEqual([0.4, 0.8, 1]);
   });
+  it('tries a piece again when the connection drops for a moment', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    vi.stubGlobal('fetch', (url: string, o: { headers: { Range: string } }) => (++calls === 2 ? Promise.reject(new TypeError('dropped')) : serve(url, o)));
+    const song = importTrack(track, new AbortController().signal, () => {});
+    await vi.runAllTimersAsync();
+    expect(await song).toMatchObject({ size });
+    expect(calls).toBe(4);
+    vi.useRealTimers();
+  });
   it('stores nothing when cancelled or when a piece fails', async () => {
     const job = new AbortController();
     vi.stubGlobal('fetch', serve);

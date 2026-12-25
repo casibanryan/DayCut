@@ -1,0 +1,23 @@
+# The update section in Settings. Scanning needs a camera image, so docs/specs/002-scan-to-update.md says how to test that.
+appId: app.daycut.editor
+name: Scan to update
+---
+- setAirplaneMode: enabled
+- launchApp:
+    clearState: true
+    permissions:
+      camera: deny
+- tapOn: Settings
+- scrollUntilVisible:
+    element: Scan update code
+- assertVisible: You have version .*, built .*
+- tapOn: Scan update code
+- tapOn: Don.t allow
+- tapOn:
+    text: OK
+    optional: true
+- extendedWaitUntil:
+    visible: DayCut needs the camera.*
+    timeout: 10000
+- takeScreenshot: camera-denied
+- setAirplaneMode: disabled

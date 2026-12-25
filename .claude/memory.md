@@ -6,13 +6,17 @@
 - **The backend is not part of the app build.** It is deployed separately. The one shared file is `backend/app/catalog.json`,
   which is bundled as the offline default for filters and export sizes, so moving it breaks the app build.
 - **No accounts.** Each install gets its own device token, so projects do not follow the user to a new phone.
-- **`npm run qr` is for Android only.** iPhones cannot install an app from a link without Apple signing.
+- **`npm run qr` shows one code for every phone.** Android installs the app. iPhones cannot install from a link without Apple
+  signing, so they open the browser version over https.
+- **The update scanner is in debug builds only** (`src/debug`). Google Play forbids self-updating apps and the install permission.
 
 - **No trending songs inside the app.** No free service licenses them to other apps, and unofficial TikTok sound APIs could get
   users muted and the app removed. The app shows names only, and users add the song when they post.
 
 ## Gotchas
 
+- Maestro's `launchApp` grants every permission. To test a refusal, set `permissions: {camera: deny}`.
+- `Medium_Phone_API_35` uses the computer's real webcam as its camera. Start it with `-camera-back virtualscene` instead.
 - New outside media hosts must be added to the security policy in `app/index.html`, or they fail without a visible error.
 - The Android emulator exports WebM, because its WebView has no H.264 encoder. MP4 export can only be checked on a real phone.
 - End-to-end flows wipe the app's data. They run on an emulator only, and in airplane mode so test projects stay out of the

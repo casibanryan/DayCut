@@ -10,11 +10,14 @@
   signing, so they open the browser version over https.
 - **The update scanner is in debug builds only** (`src/debug`). Google Play forbids self-updating apps and the install permission.
 
-- **No trending songs inside the app.** No free service licenses them to other apps, and unofficial TikTok sound APIs could get
-  users muted and the app removed. The app shows names only, and users add the song when they post.
+- **No famous songs inside the app.** No free service licenses them to other apps, and unofficial TikTok sound APIs could get users
+  muted and the app removed. The user ruled out paid music services on 2026-12-25. Instead, NCS and Pixabay open in the browser.
+- **Music sites open in the phone's browser, not in an iframe or web view.** They refuse iframes, and Pixabay checks for bots in a
+  web view.
 
 ## Gotchas
 
+- Android's file picker starts in Recent, which leaves out just-downloaded songs. Use our `AudioPicker` plugin for sound.
 - Maestro's `launchApp` grants every permission. To test a refusal, set `permissions: {camera: deny}`.
 - `Medium_Phone_API_35` uses the computer's real webcam as its camera. Start it with `-camera-back virtualscene` instead.
 - New outside media hosts must be added to the security policy in `app/index.html`, or they fail without a visible error.

@@ -124,7 +124,10 @@ class SourceReader {
       this.it = this.sink.buffers(from);
     }
     while (!this.done && end() < to) {
-      const { value } = await this.it.next();
+      const { value } = await this.it.next().catch((e: unknown) => {
+        this.it = null; // the next read starts afresh instead of taking this for the end of the sound
+        throw e;
+      });
       if (!value) this.done = true;
       else this.blocks.push({ start: value.timestamp, rate: value.buffer.sampleRate, data: toStereo(value.buffer) });
     }
@@ -152,10 +155,21 @@ class SourceReader {
 
 export class Mixer {
   private readers = new Map<string, Promise<SourceReader | null>>();
+  private last: Promise<unknown> = Promise.resolve();
 
   constructor(private load: MediaLoader) {}
 
-  async chunk(doc: ProjectDoc, t0: number, frames: number): Promise<Stereo> {
+  /**
+   * One chunk at a time. After a jump, the chunk from before it can still be loading. Both use the same readers, and mixing the
+   * two made a reader believe its sound had ended, which silenced it for the rest of the video.
+   */
+  chunk(doc: ProjectDoc, t0: number, frames: number): Promise<Stereo> {
+    const next = this.last.then(() => this.mix(doc, t0, frames));
+    this.last = next.catch(() => {});
+    return next;
+  }
+
+  private async mix(doc: ProjectDoc, t0: number, frames: number): Promise<Stereo> {
     const out: Stereo = [new Float32Array(frames), new Float32Array(frames)];
     const t1 = t0 + frames / RATE;
     const all = voices(doc);
@@ -168,8 +182,10 @@ export class Mixer {
       addVoice(out, t0, v, win);
     }
     for (const c of out) for (let i = 0; i < c.length; i++) c[i] = softClip(c[i]!);
-    // Close sources we have moved past.
-    const near = new Set(all.filter((v) => v.end > t0 - 1 && v.start < t1 + 5).map((v) => `${v.key}:${v.mediaId}`));
+    // Open what comes next, so a slow file does not leave a gap, and close sources we have moved past.
+    const soon = all.filter((v) => v.end > t0 - 1 && v.start < t1 + 5);
+    for (const v of soon) void this.reader(v);
+    const near = new Set(soon.map((v) => `${v.key}:${v.mediaId}`));
     for (const [key, r] of this.readers) {
       if (near.has(key)) continue;
       this.readers.delete(key);
@@ -184,7 +200,11 @@ export class Mixer {
     if (!r) {
       r = this.load(v.mediaId)
         .then((b) => (b ? SourceReader.open(b) : null))
-        .catch(() => null);
+        .catch((e: unknown) => {
+          console.warn('Sound could not be opened, trying again', e);
+          this.readers.delete(key);
+          return null;
+        });
       this.readers.set(key, r);
     }
     return r;

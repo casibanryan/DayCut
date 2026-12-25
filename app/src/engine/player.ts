@@ -5,7 +5,7 @@ import { totalDuration } from './timeline';
 import type { FilterPreset, ProjectDoc } from './types';
 
 const CHUNK = 0.4;
-const AHEAD = 1.2;
+const AHEAD = 3; // enough for a slow phone to open the next clip; every edit and jump stops playback first
 
 /** Live preview. The audio clock leads and the picture follows, so sound never stutters. */
 export class Player {
@@ -107,9 +107,13 @@ export class Player {
     const n = Math.round(CHUNK * RATE);
     const b = this.audio!.createBuffer(2, n, RATE);
     if (this.muted) return b;
-    const data = await this.mixer.chunk(this.doc(), t, n);
-    b.getChannelData(0).set(data[0]);
-    b.getChannelData(1).set(data[1]);
+    try {
+      const data = await this.mixer.chunk(this.doc(), t, n);
+      b.getChannelData(0).set(data[0]);
+      b.getChannelData(1).set(data[1]);
+    } catch (e) {
+      console.warn('No sound at', t, e); // a short gap, instead of silence until the end
+    }
     return b;
   }
 

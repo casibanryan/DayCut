@@ -6,7 +6,8 @@ What the app does today. Update this file whenever behaviour changes. New featur
 
 Lets a daily vlogger cut, style and export a video entirely on their phone, with or without a connection.
 
-- Platforms: Android 10+ and iOS 16.4+. The browser version is for development.
+- Platforms: Android 10+ and iOS 16.4+. The browser version is for development and for trying
+  DayCut on an iPhone without a Mac.
 
 ## Rules that must hold
 
@@ -60,6 +61,8 @@ Lets a daily vlogger cut, style and export a video entirely on their phone, with
 ### Settings
 
 - Default shape, backup server address with a connection check, and space used.
+- App update, in Android test builds only: scan the code from `npm run qr` to install a newer build. Only a newer DayCut signed with
+  the same key is accepted, and projects are kept.
 
 ## Data
 

@@ -48,12 +48,15 @@ npm run e2e -- --build                               # leave out --build if the 
 
 Needs Android Studio. Minimum Android 10. Exports go to Movies/DayCut.
 
-To install the app on a phone, run this in `app` and scan the QR code. The phone must be on the same Wi-Fi.
+To try DayCut on any phone, run this in `app` and scan the QR code. The phone must be on the same Wi-Fi.
+Android installs the app; an iPhone opens the browser version in Safari (accept the certificate warning once).
 
 ```bash
 npm run qr                                           # builds the test app, then shows the code
 npm run qr -- --no-build                             # shows the code for the last build
 ```
+
+To update an installed app, scan the code inside DayCut: Settings, **Scan update code**.
 
 The app does not contain the backend. See "Connect a phone to the backend" below.
 
@@ -69,7 +72,7 @@ Live reload on a phone: `npx quasar dev -m capacitor -T android`.
 
 ## iPhone
 
-Needs a Mac with Xcode. Minimum iOS 16.4.
+Without a Mac, use the QR code above to open the browser version. The real app needs a Mac with Xcode. Minimum iOS 16.4.
 
 ```bash
 cd app && npm install

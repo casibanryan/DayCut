@@ -26,6 +26,7 @@ credit them, so the app offers the text after export. The trending list is Apple
 | Mediabunny, @mediabunny/aac-encoder | Reading, decoding, encoding and writing video | MPL-2.0 (fine in closed-source apps; publish any changes you make to Mediabunny's own files) |
 | Quasar, Vue, Pinia, Tailwind CSS | Interface | MIT |
 | Capacitor and @capacitor-community/media | Android and iPhone shell, gallery | MIT |
+| ZXing, zxing-android-embedded | Scanning the update code, in test builds only | Apache-2.0 |
 | idb | On-device storage | ISC |
 | Figtree, Bricolage Grotesque | Fonts | OFL-1.1 |
 | FastAPI, Uvicorn | Backend | MIT, BSD-3-Clause |

@@ -13,10 +13,9 @@ export default defineConfig(() => ({
     open: false,
     port: 9000,
     fs: { allow: ['..'] },
-    // The phone app calls these sites directly, see src/services/music.ts.
+    // The phone app calls this site directly, see src/services/music.ts.
     proxy: {
       '/proxy/incompetech': { target: 'https://incompetech.com', changeOrigin: true, rewrite: (p: string) => p.replace('/proxy/incompetech', '') },
-      '/proxy/apple': { target: 'https://rss.marketingtools.apple.com', changeOrigin: true, rewrite: (p: string) => p.replace('/proxy/apple', '') },
     },
   },
   framework: {

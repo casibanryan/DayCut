@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GallerySaverPlugin.class);
+        registerPlugin(AudioPickerPlugin.class);
         BuildPlugins.register(this);
         super.onCreate(savedInstanceState);
     }

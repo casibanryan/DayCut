@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { symRoundedClose, symRoundedContentCopy, symRoundedPause, symRoundedPlayArrow, symRoundedSearch, symRoundedFolderOpen } from '@quasar/extras/material-symbols-rounded';
-import { copyToClipboard, useQuasar } from 'quasar';
+import { symRoundedClose, symRoundedOpenInNew, symRoundedPause, symRoundedPlayArrow, symRoundedSearch, symRoundedFolderOpen } from '@quasar/extras/material-symbols-rounded';
+import { useQuasar } from 'quasar';
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue';
 import type { MediaRef } from '../engine/types';
-import { importTrack, loadChart, loadTracks, MOODS, previewUrl, searchTracks, type Loaded, type Song, type Track } from '../services/music';
+import { importTrack, loadTracks, MOODS, openSite, previewUrl, searchTracks, SITES, type Loaded, type Site, type Track } from '../services/music';
 import { clock, message } from './format';
 
-const emit = defineEmits<{ close: []; phone: []; use: [MediaRef] }>();
+const emit = defineEmits<{ close: []; phone: []; site: [Site]; use: [MediaRef] }>();
 const $q = useQuasar();
 const PAGE = 40;
 
-const tab = ref<'free' | 'trending'>('free');
+const tab = ref<'online' | 'free'>('online');
 const tracks = shallowRef<Loaded<Track> | null>(null);
-const chart = shallowRef<Loaded<Song> | null>(null);
 const error = ref('');
 const query = ref('');
 const mood = ref<string | null>(null);
@@ -22,19 +21,27 @@ watch([query, mood], () => (shown.value = PAGE));
 
 async function load() {
   error.value = '';
-  const wanted = tab.value;
   try {
-    if (wanted === 'free') tracks.value ??= await loadTracks();
-    else chart.value ??= await loadChart();
+    tracks.value ??= await loadTracks();
   } catch (e) {
-    if (wanted === tab.value) error.value = message(e);
+    error.value = message(e);
   }
 }
-void load();
 watch(tab, () => {
   stop();
-  void load();
+  if (tab.value === 'free') void load();
 });
+
+/** The site the user went to last, so its next step stands out when they come back. */
+const visited = ref('');
+function visit(s: Site) {
+  if (!navigator.onLine) {
+    $q.notify({ type: 'negative', message: `You are offline. ${s.name} needs a connection.` });
+    return;
+  }
+  visited.value = s.name;
+  openSite(s);
+}
 
 const playing = ref('');
 const audio = new Audio();
@@ -75,15 +82,6 @@ function cancel() {
   fetching.value = null;
 }
 
-async function copy(s: Song) {
-  try {
-    await copyToClipboard(`${s.title} ${s.artist}`);
-    $q.notify({ message: `Copied ${s.title}. Search for it when you post your video.` });
-  } catch {
-    $q.notify({ type: 'negative', message: 'The song name could not be copied.' });
-  }
-}
-
 const mobileData = (navigator as { connection?: { type?: string } }).connection?.type === 'cellular';
 onUnmounted(() => {
   job?.abort();
@@ -99,17 +97,31 @@ onUnmounted(() => {
       <q-btn flat no-wrap padding="8px 10px" :icon="symRoundedFolderOpen" label="From this phone" @click="emit('phone')" />
     </header>
     <div class="tw:flex tw:gap-1 tw:px-3">
-      <q-btn flat padding="8px 12px" :color="tab === 'free' ? 'primary' : 'white'" label="Free music" :aria-pressed="tab === 'free'" @click="tab = 'free'" />
-      <q-btn flat padding="8px 12px" :color="tab === 'trending' ? 'primary' : 'white'" label="Trending in PH" :aria-pressed="tab === 'trending'" @click="tab = 'trending'" />
+      <q-btn flat padding="8px 12px" :color="tab === 'online' ? 'primary' : 'white'" label="Find music online" :aria-pressed="tab === 'online'" @click="tab = 'online'" />
+      <q-btn flat padding="8px 12px" :color="tab === 'free' ? 'primary' : 'white'" label="Free library" :aria-pressed="tab === 'free'" @click="tab = 'free'" />
     </div>
 
-    <div v-if="error" class="tw:px-5 tw:pt-8">
+    <div v-if="tab === 'online'" class="tw:min-h-0 tw:flex-1 tw:overflow-y-auto tw:px-4 tw:pb-4">
+      <p class="tw:mt-3 tw:mb-2 tw:leading-normal">Open a site, download the song you like, then come back here to add it.</p>
+      <ul class="tw:m-0 tw:list-none tw:p-0">
+        <li v-for="s in SITES" :key="s.name" class="tw:border-0 tw:border-b tw:border-solid tw:border-line tw:py-4">
+          <h3 class="tw:m-0 tw:text-base tw:leading-tight tw:font-semibold">{{ s.name }}</h3>
+          <p class="tw:mt-1 tw:mb-3 tw:text-sm tw:leading-normal tw:text-mist">{{ s.about }} {{ s.licence }}</p>
+          <div class="tw:flex tw:flex-wrap tw:gap-2">
+            <q-btn :unelevated="visited !== s.name" :outline="visited === s.name" padding="8px 16px" :color="visited === s.name ? 'white' : 'primary'" :text-color="visited === s.name ? undefined : 'dark'" :icon-right="symRoundedOpenInNew" :label="`Open ${s.name}`" @click="visit(s)" />
+            <q-btn v-if="visited === s.name" unelevated padding="8px 16px" color="primary" text-color="dark" label="Add downloaded song" @click="emit('site', s)" />
+          </div>
+        </li>
+      </ul>
+      <p class="tw:mt-4 tw:mb-0 tw:text-sm tw:leading-normal tw:text-mist">For a famous song, export your video and add the song in TikTok or Reels when you post. Those apps have the rights to it.</p>
+    </div>
+    <div v-else-if="error" class="tw:px-5 tw:pt-8">
       <p class="tw:mb-4 tw:leading-normal" role="alert">{{ error }}</p>
       <q-btn outline padding="10px 20px" label="Try again" @click="load" />
     </div>
-    <div v-else-if="tab === 'free' ? !tracks : !chart" class="tw:flex tw:flex-1 tw:items-center tw:justify-center"><q-spinner color="primary" size="36px" aria-label="Loading" /></div>
+    <div v-else-if="!tracks" class="tw:flex tw:flex-1 tw:items-center tw:justify-center"><q-spinner color="primary" size="36px" aria-label="Loading" /></div>
 
-    <template v-else-if="tab === 'free'">
+    <template v-else>
       <div class="tw:px-4 tw:pt-2">
         <q-input v-model="query" dark outlined dense clearable color="primary" type="search" placeholder="Title, mood or instrument" aria-label="Search music" input-style="font-size: 16px; user-select: text; -webkit-user-select: text">
           <template #prepend><q-icon :name="symRoundedSearch" /></template>
@@ -118,7 +130,7 @@ onUnmounted(() => {
       <div class="no-bar tw:flex tw:shrink-0 tw:overflow-x-auto tw:px-3 tw:py-1" aria-label="Mood">
         <q-btn v-for="m in MOODS" :key="m" class="tw:shrink-0" flat dense no-wrap padding="8px 10px" :color="mood === m ? 'primary' : 'white'" :label="m" :aria-pressed="mood === m" @click="mood = mood === m ? null : m" />
       </div>
-      <p v-if="tracks!.offline" class="tw:mx-4 tw:my-1 tw:text-sm tw:leading-normal tw:text-sun" role="status">You are offline. Previews and new tracks need a connection.</p>
+      <p v-if="tracks.offline" class="tw:mx-4 tw:my-1 tw:text-sm tw:leading-normal tw:text-sun" role="status">You are offline. Previews and new tracks need a connection.</p>
       <p v-else-if="mobileData" class="tw:mx-4 tw:my-1 tw:text-sm tw:leading-normal tw:text-sun">You are on mobile data. A track is about 5 to 12 MB.</p>
       <ul class="tw:m-0 tw:min-h-0 tw:flex-1 tw:list-none tw:overflow-y-auto tw:px-4 tw:pt-0 tw:pb-4">
         <li v-for="t in found.slice(0, shown)" :key="t.file" class="tw:flex tw:items-center tw:gap-2 tw:border-0 tw:border-b tw:border-solid tw:border-line tw:py-2">
@@ -138,21 +150,5 @@ onUnmounted(() => {
         <li class="tw:pt-4 tw:text-sm tw:leading-normal tw:text-mist">Music by Kevin MacLeod, incompetech.com. Free to use when you credit it. You can copy the credit after you export.</li>
       </ul>
     </template>
-
-    <div v-else class="tw:min-h-0 tw:flex-1 tw:overflow-y-auto tw:px-4 tw:pb-4">
-      <p class="tw:mt-3 tw:mb-2 tw:leading-normal">These songs cannot be added here, because only apps like TikTok and Instagram have the rights. Export your video, then add the song there when you post.</p>
-      <p v-if="chart!.offline" class="tw:my-1 tw:text-sm tw:leading-normal tw:text-sun" role="status">You are offline. This is the last list.</p>
-      <ol class="tw:m-0 tw:list-none tw:p-0">
-        <li v-for="(s, i) in chart!.items" :key="i" class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:border-b tw:border-solid tw:border-line tw:py-2">
-          <span class="tw:w-6 tw:text-right tw:text-mist tw:tabular-nums">{{ i + 1 }}</span>
-          <div class="tw:min-w-0 tw:flex-1">
-            <div class="tw:truncate tw:leading-tight tw:font-semibold">{{ s.title }}</div>
-            <div class="tw:truncate tw:pt-0.5 tw:text-sm tw:text-mist">{{ s.artist }}</div>
-          </div>
-          <q-btn flat round :icon="symRoundedContentCopy" :aria-label="`Copy ${s.title}`" @click="copy(s)" />
-        </li>
-      </ol>
-      <p class="tw:mt-4 tw:mb-0 tw:text-sm tw:text-mist">Most played on Apple Music in the Philippines.</p>
-    </div>
   </div>
 </template>

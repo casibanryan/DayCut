@@ -1,3 +1,4 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { ALL_FORMATS, AudioBufferSink, BlobSource, CanvasSink, Input } from 'mediabunny';
 import { reactive } from 'vue';
 import { uid } from '../engine/timeline';
@@ -28,6 +29,26 @@ function toJpeg(image: CanvasImageSource, w: number, h: number, side: number): s
   c.height = Math.max(1, Math.round(h * scale));
   c.getContext('2d')!.drawImage(image, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.7);
+}
+
+interface AudioPickerPlugin {
+  pick(): Promise<{ path?: string; name: string; type: string }>;
+  clear(): Promise<void>;
+}
+/** Our own Android plugin, see AudioPickerPlugin.java. */
+const AudioPicker = registerPlugin<AudioPickerPlugin>('AudioPicker');
+export const hasAudioPicker = Capacitor.isPluginAvailable('AudioPicker');
+
+/** The song the user picks, starting in their downloads, or null when they go back. */
+export async function pickAudio(): Promise<File | null> {
+  const { path, name, type } = await AudioPicker.pick();
+  if (!path) return null;
+  try {
+    const blob = await (await fetch(Capacitor.convertFileSrc(path))).blob();
+    return new File([await blob.arrayBuffer()], name, { type });
+  } finally {
+    void AudioPicker.clear();
+  }
 }
 
 /** Copies a picked file into the app's own storage and reads what the editor needs to know. */

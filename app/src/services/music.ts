@@ -1,4 +1,5 @@
-/** Free music from Incompetech and the Apple Music chart. Nothing about the user or their project is sent to either. */
+/** Free music: the Incompetech library, and sites the user downloads from. Nothing about the user or their project is sent to them. */
+import { Browser } from '@capacitor/browser';
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import type { MediaRef } from '../engine/types';
 import { kv } from './db';
@@ -6,11 +7,9 @@ import { importFile } from './media';
 
 const native = Capacitor.isNativePlatform();
 const FILES = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/';
-// Neither site allows calls from other web pages, so the browser version goes through the dev server, see quasar.config.ts.
+// The site does not allow calls from other web pages, so the browser version goes through the dev server, see quasar.config.ts.
 const INCOMPETECH = native ? 'https://incompetech.com' : '/proxy/incompetech';
-const APPLE = native ? 'https://rss.marketingtools.apple.com' : '/proxy/apple';
 const TRACKS_URL = `${INCOMPETECH}/music/royalty-free/pieces.json`;
-const CHART_URL = `${APPLE}/api/v2/ph/music/most-played/25/songs.json`;
 const PIECE = 2 ** 20;
 const DAY = 864e5;
 const LONGEST = 600; // seconds; longer tracks are large downloads and no use in a vlog
@@ -26,9 +25,47 @@ export interface Track {
   moods: string[];
   instruments: string;
 }
-export interface Song {
-  title: string;
-  artist: string;
+
+/** A site that opens in the phone's browser, where the user downloads a song. */
+export interface Site {
+  name: string;
+  url: string;
+  about: string;
+  licence: string;
+  /** Set when the site must be credited: a starting text for the song in this file. */
+  credit?: (file: string) => string;
+}
+
+/** Checked 2026-12-25, see docs/specs/003-current-music.md. Read a site's terms before adding it. */
+export const SITES: Site[] = [
+  {
+    name: 'NCS',
+    url: 'https://ncs.io/',
+    about: 'Current electronic and pop, popular with creators.',
+    licence: 'Free for your own videos when you credit the song. Not for paid ads.',
+    credit: (file) => `Song: ${songName(file)}\nMusic provided by NoCopyrightSounds`,
+  },
+  { name: 'Pixabay', url: 'https://pixabay.com/music/', about: 'A large library in many styles.', licence: 'Free, no credit needed.' },
+];
+
+/** The song as a person would write it, from the name of a downloaded file. */
+export const songName = (file: string) =>
+  file
+    .replace(/\.\w{2,4}$/, '')
+    .replace(/\s*\(\d+\)$/, '')
+    .replace(/_/g, ' ')
+    .trim();
+
+/** On TikTok, Reels and Shorts NCS asks for these tags, so they always go with its credit. */
+export function ncsCredit(text: string): string {
+  const credit = text.trim();
+  return /@nocopyrightsounds/i.test(credit) ? credit : `${credit}\n@nocopyrightsounds #ncs`;
+}
+
+/** The phone's own browser, because some of these sites refuse to run inside an app. */
+export function openSite(site: Site) {
+  if (native) void Browser.open({ url: site.url, toolbarColor: '#1f2630' });
+  else window.open(site.url, '_blank', 'noopener');
 }
 
 export function parseTracks(raw: unknown): Track[] {
@@ -57,12 +94,6 @@ export function searchTracks(tracks: Track[], query: string, mood: string | null
     const text = `${t.title} ${t.moods.join(' ')} ${t.instruments}`.toLowerCase();
     return words.every((w) => text.includes(w));
   });
-}
-
-export function parseChart(raw: unknown): Song[] {
-  const results = (raw as { feed?: { results?: { name?: string; artistName?: string }[] } } | null)?.feed?.results;
-  if (!Array.isArray(results)) throw new Error('Unexpected chart');
-  return results.filter((x) => x.name && x.artistName).map((x) => ({ title: x.name!, artist: x.artistName! }));
 }
 
 async function getJson(url: string): Promise<unknown> {
@@ -119,7 +150,6 @@ async function cached<T>(key: string, maxAge: number, load: () => Promise<T[]>, 
 
 /** The list is about 900 KB, so it is fetched once a day. In between, one byte tells whether there is a connection. */
 export const loadTracks = () => cached('music:tracks', DAY, async () => parseTracks(await getJson(TRACKS_URL)), () => getPiece(TRACKS_URL, 0, 0));
-export const loadChart = () => cached('music:chart', 0, async () => parseChart(await getJson(CHART_URL)));
 
 export const previewUrl = (t: Track) => FILES + encodeURIComponent(t.file);
 

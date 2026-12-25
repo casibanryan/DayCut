@@ -6,7 +6,7 @@ const store = new Map<string, unknown>();
 vi.mock('../src/services/db', () => ({ kv: { get: async (k: string) => store.get(k), set: async (k: string, v: unknown) => void store.set(k, v) } }));
 const imported = vi.fn(async (f: File) => ({ id: 'x', name: f.name, kind: 'audio', duration: 9, width: 0, height: 0, hasAudio: true, size: f.size }));
 vi.mock('../src/services/media', () => ({ importFile: (f: File) => imported(f) }));
-const { importTrack, loadTracks, parseChart, parseTracks, searchTracks } = await import('../src/services/music');
+const { importTrack, loadTracks, ncsCredit, parseTracks, searchTracks, SITES, songName } = await import('../src/services/music');
 
 const raw = [
   { title: 'Old Waltz', filename: 'Old Waltz.mp3', length: '00:01:05', feel: 'Relaxed, Bright', instruments: 'Piano', uploaded: '2010-01-01' },
@@ -39,10 +39,6 @@ describe('track list', () => {
     expect(await loadTracks()).toMatchObject({ offline: true, items: { length: 2 } });
     store.clear();
     await expect(loadTracks()).rejects.toThrow('Check your connection');
-  });
-  it('reads the chart', () => {
-    expect(parseChart({ feed: { results: [{ name: 'A', artistName: 'B' }, {}] } })).toEqual([{ title: 'A', artist: 'B' }]);
-    expect(() => parseChart({})).toThrow();
   });
 });
 
@@ -79,4 +75,25 @@ it('credits only the free music that is used, each title once', () => {
   expect(musicCredit(doc)).toBe('Music: "A", "B"\nS');
   doc.audio = [item('4', 'own')];
   expect(musicCredit(doc)).toBe('');
+});
+
+describe('songs from other sites', () => {
+  it('names the song from the downloaded file', () => {
+    expect(songName('Egzod, Neoni - Royalty [NCS Release] (1).mp3')).toBe('Egzod, Neoni - Royalty [NCS Release]');
+    expect(songName('happy_day.m4a')).toBe('happy day');
+  });
+  it('asks for a credit only where the site needs one', () => {
+    expect(SITES.map((s) => [s.name, !!s.credit])).toEqual([['NCS', true], ['Pixabay', false]]);
+  });
+  it('adds the tags NCS wants, once', () => {
+    const credit = ncsCredit(' Song: A\nMusic provided by NoCopyrightSounds ');
+    expect(credit).toBe('Song: A\nMusic provided by NoCopyrightSounds\n@nocopyrightsounds #ncs');
+    expect(ncsCredit(credit)).toBe(credit);
+  });
+  it('gives a pasted credit back as it is', () => {
+    const doc = emptyDoc();
+    doc.media = { a: { id: 'a', name: 'a', kind: 'audio', duration: 9, width: 0, height: 0, hasAudio: true, credit: { title: '', source: 'Song: A' } } };
+    doc.audio = [{ id: '1', mediaId: 'a', start: 0, in: 0, out: 9, volume: 1, fadeIn: 0, fadeOut: 0 }];
+    expect(musicCredit(doc)).toBe('Song: A');
+  });
 });

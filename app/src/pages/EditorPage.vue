@@ -16,7 +16,8 @@ import TimelineView from '../components/TimelineView.vue';
 import ToolPanel from '../components/ToolPanel.vue';
 import type { MediaRef } from '../engine/types';
 import { projectsDb } from '../services/db';
-import { importFile, thumbnails } from '../services/media';
+import { hasAudioPicker, importFile, pickAudio, thumbnails } from '../services/media';
+import { ncsCredit, type Site } from '../services/music';
 import { useEditor, type Panel } from '../stores/editor';
 import { useProjects } from '../stores/projects';
 
@@ -110,7 +111,13 @@ function pick(accept: string, multiple: boolean): Promise<File[]> {
 }
 async function bring(accept: string, multiple: boolean, want: 'visual' | 'audio') {
   if (ed.playing) ed.toggle();
-  const files = await pick(accept, multiple);
+  let files: File[] = [];
+  try {
+    if (want === 'audio' && hasAudioPicker) files = [await pickAudio()].filter((f) => f !== null);
+    else files = await pick(accept, multiple);
+  } catch (e) {
+    $q.notify({ type: 'negative', message: message(e), timeout: 6000 });
+  }
   const refs = [];
   for (const [i, f] of files.entries()) {
     busy.value = files.length > 1 ? `Adding ${i + 1} of ${files.length}` : 'Adding';
@@ -131,6 +138,19 @@ function openMusic() {
 async function musicFromPhone() {
   choosingMusic.value = false;
   (await bring('audio/*', false, 'audio')).forEach((m) => ed.addAudio(m));
+}
+/** Adds a song the user downloaded from a site. The music screen stays open until a song is chosen. */
+async function musicFromSite(site: Site) {
+  const [m] = await bring('audio/*', false, 'audio');
+  if (!m) return;
+  if (!site.credit) return useTrack(m);
+  $q.dialog({
+    title: `Credit for ${site.name}`,
+    message: `${site.name} is free when you credit the song. Tap Copy credit on the song's page and paste it here. DayCut gives you the text again after you export.`,
+    prompt: { model: site.credit(m.name), type: 'textarea', isValid: (v) => !!v.trim() },
+    ok: 'Add song',
+    cancel: { label: 'Cancel', flat: true },
+  }).onOk((text: string) => useTrack({ ...m, credit: { title: '', source: ncsCredit(text) } }));
 }
 function useTrack(m: MediaRef) {
   choosingMusic.value = false;
@@ -229,7 +249,7 @@ const tools = computed<Tool[]>(() => {
     </div>
 
     <q-dialog v-model="cropping" maximized transition-show="fade" transition-hide="fade"><CropDialog @close="cropping = false" /></q-dialog>
-    <q-dialog v-model="choosingMusic" maximized transition-show="fade" transition-hide="fade"><MusicDialog @close="choosingMusic = false" @phone="musicFromPhone" @use="useTrack" /></q-dialog>
+    <q-dialog v-model="choosingMusic" maximized transition-show="fade" transition-hide="fade"><MusicDialog @close="choosingMusic = false" @phone="musicFromPhone" @site="musicFromSite" @use="useTrack" /></q-dialog>
     <q-dialog v-model="exporting" position="bottom" full-width persistent><ExportDialog :name="name" @close="exporting = false" /></q-dialog>
     <q-inner-loading :showing="!!busy" dark :label="busy" color="primary" />
   </main>

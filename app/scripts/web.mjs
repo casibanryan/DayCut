@@ -19,8 +19,8 @@ const TYPES = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
-/** The music sites do not allow calls from other web pages. Same paths as the dev server, see quasar.config.ts. */
-const PROXY = { '/proxy/incompetech/': 'https://incompetech.com/', '/proxy/apple/': 'https://rss.marketingtools.apple.com/' };
+/** The music library does not allow calls from other web pages. Same path as the dev server, see quasar.config.ts. */
+const PROXY = { '/proxy/incompetech/': 'https://incompetech.com/' };
 
 /** Safari only gives a page the video tools over https. The certificate is kept, so the phone has to accept it only once. */
 async function certificate(host) {

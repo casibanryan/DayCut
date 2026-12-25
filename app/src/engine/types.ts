@@ -8,7 +8,7 @@ export interface MediaRef {
   width: number;
   height: number;
   hasAudio: boolean;
-  /** Set on free music. The licence asks for this to be shown with the video. */
+  /** Set on free music. The licence asks for this to be shown with the video. Without a title, the source is the whole text. */
   credit?: { title: string; source: string };
 }
 

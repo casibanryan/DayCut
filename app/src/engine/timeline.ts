@@ -216,7 +216,12 @@ export function musicCredit(doc: ProjectDoc): string {
     if (!m.credit || !used.has(m.id)) continue;
     titles.set(m.credit.source, (titles.get(m.credit.source) ?? new Set()).add(m.credit.title));
   }
-  return [...titles].map(([source, t]) => `Music: ${[...t].map((x) => `"${x}"`).join(', ')}\n${source}`).join('\n\n');
+  return [...titles]
+    .map(([source, t]) => {
+      const named = [...t].filter(Boolean).map((x) => `"${x}"`);
+      return named.length ? `Music: ${named.join(', ')}\n${source}` : source;
+    })
+    .join('\n\n');
 }
 
 /** structuredClone throws on Vue proxies; edit plans are plain JSON anyway. */

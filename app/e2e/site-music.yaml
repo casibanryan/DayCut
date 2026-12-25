@@ -1,0 +1,71 @@
+# Open a music site, come back, add a song from the phone, and get its credit after export. Opens the real NCS site.
+appId: app.daycut.editor
+name: Music from a site
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- setAirplaneMode: enabled
+- addMedia:
+    - media/sample.mp4
+- launchApp:
+    clearState: true
+- tapOn: Settings
+- tapOn: http://10.0.2.2:8000
+- eraseText: 40
+- inputText: http://127.0.0.1:9
+- hideKeyboard
+- tapOn: Connect
+- extendedWaitUntil:
+    visible: No answer from this address.*
+    timeout: 15000
+- tapOn: Back to projects
+- runFlow: steps/import-sample.yaml
+- setAirplaneMode: disabled
+
+- tapOn: Music
+- takeScreenshot: sites
+- tapOn: Open NCS
+- tapOn: # Chrome asks this once on a new emulator
+    text: Use without an account
+    optional: true
+- extendedWaitUntil:
+    visible: ncs.io.*
+    timeout: 20000
+- takeScreenshot: ncs
+- back
+- assertVisible: Add downloaded song
+- tapOn: Add downloaded song
+- extendedWaitUntil:
+    visible: Files in Download
+    timeout: 15000
+- repeat: # changing your mind adds nothing; Back first leaves the folder, then the picker
+    times: 4
+    while:
+      notVisible: Add downloaded song
+    commands:
+      - back
+- assertVisible: Add downloaded song
+- assertNotVisible: Something went wrong.*
+- tapOn: Add downloaded song
+- extendedWaitUntil:
+    visible: E2E Artist - E2E Song.*
+    timeout: 15000
+- takeScreenshot: picker
+- tapOn: E2E Artist - E2E Song.*
+- extendedWaitUntil:
+    visible: Credit for NCS
+    timeout: 20000
+- takeScreenshot: credit
+- tapOn: Add song
+- assertVisible: Volume
+
+# From here on the song is on the phone.
+- setAirplaneMode: enabled
+- tapOn: Export
+- tapOn: 720p.*
+- tapOn: Export .* video
+- extendedWaitUntil:
+    visible: Saved to your gallery.
+    timeout: 120000
+- tapOn: Copy music credit
+- assertVisible: Copied. Paste it.*

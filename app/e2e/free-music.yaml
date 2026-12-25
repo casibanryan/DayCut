@@ -1,4 +1,4 @@
-# Find a free track, preview it, use it, then go offline and export. Uses the real Incompetech and Apple sites.
+# Find a free track, preview it, use it, then go offline and export. Uses the real Incompetech site.
 appId: app.daycut.editor
 name: Free music
 onFlowComplete:
@@ -25,6 +25,10 @@ onFlowComplete:
 
 # Without a connection and without an earlier list there is a clear message.
 - tapOn: Music
+- tapOn: Open NCS
+- assertVisible: You are offline.*
+- assertNotVisible: Add downloaded song
+- tapOn: Free library
 - extendedWaitUntil:
     visible: The list could not be loaded.*
     timeout: 25000
@@ -54,17 +58,6 @@ onFlowComplete:
 - assertVisible: Stop Carefree # an error would have stopped it
 - tapOn: Stop Carefree
 
-- tapOn: Trending in PH
-- extendedWaitUntil:
-    visible: Most played on Apple Music.*|Copy .*
-    timeout: 20000
-- takeScreenshot: trending
-- tapOn:
-    text: Copy .*
-    index: 0
-- assertVisible: Copied .*
-
-- tapOn: Free music
 - tapOn: Use Carefree
 - extendedWaitUntil:
     notVisible: Add music

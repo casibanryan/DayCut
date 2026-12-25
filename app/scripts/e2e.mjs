@@ -14,6 +14,7 @@ import { APK, APP, build, fail, findJava, findSdk, windows } from './android.mjs
 
 const OUT = join(APP, 'e2e-out');
 const EXPORTS = '/sdcard/Movies/DayCut';
+const SONG = '/sdcard/Download/E2E Artist - E2E Song.wav';
 const { values: args } = parseArgs({ options: { build: { type: 'boolean' } } });
 
 const adbPath = join(findSdk(), 'platform-tools', windows ? 'adb.exe' : 'adb');
@@ -36,7 +37,9 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT);
 adb('install', '-r', APK);
 // Files left by earlier runs. Only names these tests create.
-adb('shell', `rm -f /sdcard/Movies/sample*.mp4 ${EXPORTS}/E2E*`);
+adb('shell', `rm -f /sdcard/Movies/sample*.mp4 ${EXPORTS}/E2E* '${SONG}'`);
+adb('push', join(APP, 'e2e', 'media', 'song.wav'), SONG); // stands in for a song the user downloaded
+adb('shell', 'content call --uri content://media --method scan_volume --arg external_primary');
 
 const flows = spawnSync(`"${maestro}" --device ${device} test --test-output-dir "${OUT}" "${join(APP, 'e2e')}"`, {
   cwd: OUT,
